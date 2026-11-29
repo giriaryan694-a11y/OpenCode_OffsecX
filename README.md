@@ -205,6 +205,37 @@ After changing `opencode.json`, restart OpenCode — the configuration is read a
 
 ---
 
+# 🥷 OpenCodeOffSecJr — Budget Mode
+
+`OpenCodeOffSecJr` is a second **primary** agent included in the same `opencode.json`. It is a fast, frugal, single-agent operator: no subagents, no delegation graph, no deep research loops. You give it a scope and a target, and it hunts directly.
+
+## Squad vs Junior
+
+| | `OpenCode_OffsecX` (Squad) | `OpenCodeOffSecJr` (Junior) |
+| --- | --- | --- |
+| Architecture | Orchestrator + 5 specialist subagents | One agent, works alone |
+| Delegation | Full graph, up to 4 levels deep (`permission.task` graph) | Disabled (`task: "*": "deny"`) — guaranteed |
+| Research | Dedicated live-research subagent, verified CVEs/MITRE IDs | At most one quick search per engagement, only when truly needed |
+| Methodology | OWASP WSTG/Top 10 sweep, attack graphs, ranked chains | Highest-probability weaknesses first: secrets, default creds, known CVEs, common web flaws — with a mandatory verification gate: every PoC executed end-to-end before reporting, real-browser confirmation (opencode browse tools or headless Chromium) for client-side findings |
+| Cost | Higher (multiple agent sessions per engagement) | Low (one session, minimal steps) |
+| Best for | Multi-host labs, AD environments, complex chains, thorough audits | Small CTF boxes, quick flags, budget-sensitive sessions |
+
+## How to use it
+
+Both are **primary** agents, so you do not invoke Junior — you switch to it:
+
+1. Start OpenCode and open the agent selector (`/agents`) or press **Tab** to cycle primary agents.
+2. Pick `OpenCodeOffSecJr`.
+3. Give it the scope and target directly, e.g. *“this repo is the target, find the entry point and get the flag”*.
+
+Junior keeps the same non-negotiables as the Squad — authorization framing, strict scope limits, no writeups or flag spoilers, observed-never-assumed runtime values — but trades depth for speed: one or two recon commands, one proof request per candidate weakness, a minimal payload, and it stops as soon as the objective is met.
+
+**False positives are not tolerated.** Junior runs every candidate through a verification gate before reporting it: a baseline response is captured first, payloads carry unique markers, client-side findings (XSS, DOM, CSRF, CORS) must be confirmed by actual execution in a real browser — the [OpenCode Browse](https://opencode.ai/product/browse) tools when available, otherwise a headless browser via bash — and injection findings need a second, independent signal. Every finding is labeled `CONFIRMED` (PoC executed, evidence shown) or `UNVERIFIED` (needs browser or further checking), and never presented as fact while unverified.
+
+> Rule of thumb: small or familiar targets → **Junior**. Multi-host labs, AD environments, or when you want the full chained methodology → **Squad**.
+
+---
+
 # 📁 Repository Structure
 
 ```text
